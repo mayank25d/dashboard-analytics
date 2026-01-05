@@ -14,6 +14,13 @@ pnpm dev
 bun dev
 ```
 
+## Design Desisions
+The components is made global to favour the re-usability inside the /src/app/components directory, the public folder contains all the icons, svgs required for the setup.
+
+Most of the components in Dashboard is made taking as base these two components - Card and CardTable.
+
+Tailwind is used for CSS.
+
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
