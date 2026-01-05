@@ -2,19 +2,21 @@ import {FilledUpArrowIcon, TrendDownIcon, TrendUpIcon } from '@/components/Icons
 import Card from '../../../components/Card';
 import { CardTable, DataColumn, IdentityColumn } from '../../../components/CardTable';
 import StatCard from '../../../components/StatCard';
-import { InputField, MoreVertIconButton, TextButton } from '@/components/PageComponents';
+import { InputField, MoreVertIconButton, TextButton } from '@/components/GlobalComponents';
 import CircularProgress from '@/components/CircularProgress';
 import LinearProgress from '@/components/LinearProgress';
 import { stringToColor } from '@/app/utils';
+import Timeline from '@/components/Timeline';
+import { companyToIcon } from '@/app/constants';
 
 export default function AnalyticsPage() {
   const transactions = [
-    { icon: '💳', name: 'Paypal', desc: 'Received Money', amount: '+$24,820', trending: 'up' },
-    { icon: '💳', name: 'Credit Card', desc: 'Digital Ocean', amount: '-$1,250', trending: 'down' },
-    { icon: '💳', name: 'Mastercard', desc: 'Netflix', amount: '-$99', trending: 'down' },
-    { icon: '💰', name: 'Wallet', desc: "Mac'D", amount: '-$82', trending: 'down' },
-    { icon: '📈', name: 'Transfer', desc: 'Refund', amount: '+$8,934', trending: 'up' },
-    { icon: '💰', name: 'Wallet', desc: 'Buy Apple Watch', amount: '-$399', trending: 'down' }
+    { type: 'paypal', name: 'Paypal', desc: 'Received Money', amount: '+$24,820', trending: 'up' },
+    { type: 'credit', name: 'Credit Card', desc: 'Digital Ocean', amount: '-$1,250', trending: 'down' },
+    { type: 'mastercard', name: 'Mastercard', desc: 'Netflix', amount: '-$99', trending: 'down' },
+    { type: 'wallet', name: 'Wallet', desc: "Mac'D", amount: '-$82', trending: 'down' },
+    { type: 'transfer', name: 'Transfer', desc: 'Refund', amount: '+$8,934', trending: 'up' },
+    { type: 'wallet', name: 'Wallet', desc: 'Buy Apple Watch', amount: '-$399', trending: 'down' }
   ];
 
   const planUpgradeOffers = [
@@ -37,7 +39,7 @@ export default function AnalyticsPage() {
     <div className="p-6 space-y-6">
       {/* Row 1 - Transactions, Upgrade Plan, Meeting Schedule */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <TrendByDataCard title={"Transactions"} data={transactions} />
+          <TransactionsCard title={"Transactions"} data={transactions} />
           <UpgradePlanCard planUpgradeOffers={planUpgradeOffers} paymentDetails={paymentDetails} />
           <MeetingScheduleCard />
       </div>
@@ -71,25 +73,31 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Row 5 - Activity Timeline, Cafe Badilico */}
-      {/* <div className="flex flex-col lg:flex-row gap-6">
-        <div className="flex-[2] h-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6">
           <ActivityTimelineCard />
-        </div>
-        <div className="flex-1 h-full">
-          <CafeBadilicoCard />
-        </div>
-      </div> */}
+      </div>
     </div>
   );
 }
 
-function TrendByDataCard({title, data}) {
+function TransactionsCard({title, data}) {
+  const transactionTypeToIcon = {
+    "paypal": "/transaction-types/paypal.svg",
+    "credit": "/transaction-types/credit-card.svg",
+    "transfer": "/transaction-types/transfer.svg",
+    "wallet": "/transaction-types/wallet.svg",
+    "mastercard": "/transaction-types/masterCard.svg"
+  }
   return (
     <CardTable 
       title={title} 
       headerAction={<MoreVertIconButton />}
       rows={data.map((tx) => [
-        <IdentityColumn iconCSS="bg-gradient-to-br from-red-100 to-red-200 rounded-md w-10 h-10" icon={tx.icon} title={tx.name} subTitle={tx.desc} />,
+        <IdentityColumn 
+          icon={transactionTypeToIcon[tx.type]} 
+          title={tx.name} 
+          subTitle={tx.desc} 
+        />,
         <DataColumn className="justify-end" value={tx.amount} trendIcon={tx.trending} />
       ])}
     />
@@ -188,7 +196,11 @@ function MeetingScheduleCard() {
       title="Meeting Schedule" 
       headerAction={<MoreVertIconButton />}
       rows={meetings.map((meeting, idx) => [
-        <IdentityColumn iconCSS="bg-blue-100 rounded-full w-10 h-10" icon={meeting.icon} title={meeting.name} subTitle={meeting.time} />,
+        <IdentityColumn 
+          icon="/icons/colored-avatar.svg" 
+          title={meeting.name} 
+          subTitle={meeting.time} 
+        />,
         <DataColumn className="justify-end" badge={meeting.badge} />
       ])}>
     </CardTable>
@@ -211,7 +223,7 @@ function TeamMembersCard() {
       headerAction={<MoreVertIconButton />}
       rows={members.map((member) => [
         <IdentityColumn 
-          iconCSS="rounded-full bg-gradient-to-br from-blue-300 to-blue-500 w-10 h-10" 
+          icon="/icons/colored-avatar.svg" 
           title={member.name} 
           subTitle={member.role}
         />,
@@ -231,31 +243,31 @@ function DepositCard() {
       name: 'Gumroad Account',
       description: 'Sell UI Kit',
       amount: '+$4,650',
-      icon: 'https://api.builder.io/api/v1/image/assets/TEMP/d52cf7a1e563888668d69c2df3121b1aff8c0d88?width=60'
+      type: 'gumroad'
     },
     {
       name: 'Mastercard',
       description: 'Wallet deposit',
       amount: '+$92,705',
-      icon: 'https://api.builder.io/api/v1/image/assets/TEMP/cfa7c1a0bd29f60a15b0a919ec1db473c0277d5a?width=60'
+      type: 'mastercard'
     },
     {
       name: 'Stripe Account',
       description: 'iOS Application',
       amount: '+$957',
-      icon: 'https://api.builder.io/api/v1/image/assets/TEMP/69a04359823addfeb110d481d8ab148a21e5df3e?width=60'
+      type: 'stripe'
     },
     {
       name: 'American Bank',
       description: 'Bank Transfer',
       amount: '+$6,837',
-      icon: 'https://api.builder.io/api/v1/image/assets/TEMP/02f9e2571cb146d5319e85001603c36a86adc027?width=60'
+      type: 'americanbank'
     },
     {
       name: 'Bank Account',
       description: 'Wallet deposit',
       amount: '+$8,934',
-      icon: 'https://api.builder.io/api/v1/image/assets/TEMP/4de8cf5a8e7cbc1eac1cf70f7654e597533cefc7?width=60'
+      type: 'citybank'
     },
   ];
 
@@ -264,7 +276,13 @@ function DepositCard() {
       title="Deposit"
       headerAction={<TextButton title="View All" />}
       rows={deposits.map((item) => [
-        <IdentityColumn icon={item.icon} alt={item.alt} title={item.name} subTitle={item.description} />,
+        <IdentityColumn 
+          iconCSS='h-8 w-8'
+          icon={companyToIcon[item.type]}
+          alt={item.alt} 
+          title={item.name} 
+          subTitle={item.description} 
+        />,
         <DataColumn className="justify-end text-green-500" value={item.amount} />
       ])}
     />
@@ -277,31 +295,31 @@ function WithdrawCard() {
       name: 'Google Adsense',
       description: 'Paypal deposit',
       amount: '-$145',
-      icon: 'https://api.builder.io/api/v1/image/assets/TEMP/e2a774f9b7f2aaf9b1dc37ee3232d600bd36eed6?width=58'
+      type:'google'
     },
     {
       name: 'Github Enterprise',
       description: 'Security & compliance',
       amount: '-$1870',
-      icon: 'https://api.builder.io/api/v1/image/assets/TEMP/77dea5ccac101c7d80659ced19d99e24e3f6ea70?width=60'
+      type:'github'
     },
     {
       name: 'Upgrade Slack Plan',
       description: 'Debit card deposit',
       amount: '-$450',
-      icon: 'https://api.builder.io/api/v1/image/assets/TEMP/082c3f73a588dcd27a03cde1371ee820bd87b30f?width=60'
+      type:'slack'
     },
     {
       name: 'Digital Ocean',
       description: 'Cloud Hosting',
       amount: '-$540',
-      icon: 'https://api.builder.io/api/v1/image/assets/TEMP/aaee44d3874468964e973b19f33d1acd61030473?width=60'
+      type:'digitalocean'
     },
     {
       name: 'AWS Account',
       description: 'Choosing a Cloud Platform',
       amount: '-$21',
-      icon: 'https://api.builder.io/api/v1/image/assets/TEMP/286f51780cfb26c656562c6bd8d46ed5be6d3db0?width=60'
+      type:'aws'
     },
   ];
 
@@ -310,7 +328,7 @@ function WithdrawCard() {
       title="Withdraw"
       headerAction={<TextButton title="View All" />}
       rows={withdrawals.map((item) => [
-        <IdentityColumn icon={item.icon} alt={item.alt} title={item.name} subTitle={item.description} />,
+        <IdentityColumn icon={companyToIcon[item.type]} iconCSS='h-8 w-8' alt={item.alt} title={item.name} subTitle={item.description} />,
         <DataColumn className="justify-end text-red-500" value={item.amount} />
       ])}
     />
@@ -323,25 +341,19 @@ function TotalEarningCard() {
       name: 'Zipcar',
       description: 'Vuejs, React & HTML',
       amount: '$24,895.65',
-      logo: 'https://api.builder.io/api/v1/image/assets/TEMP/2ab576d1fe34952753bd7128af7090bb5408dc8b?width=80',
       progress: 75,
-      color: '#9155FD'
     },
     {
       name: 'Bitbank',
       description: 'Sketch, Figma & XD',
       amount: '$8,6500.20',
-      logo: 'https://api.builder.io/api/v1/image/assets/TEMP/326092fcd1b0e5b06588b924e3bf107bb78ade20?width=80',
       progress: 75,
-      color: '#16B1FF'
     },
     {
       name: 'Aviato',
       description: 'HTML & Anguler',
       amount: '$1,2450.80',
-      logo: 'https://api.builder.io/api/v1/image/assets/TEMP/c52cc37541897a08adf5838e045e3972b620f611?width=80',
       progress: 75,
-      color: '#8A8D93'
     }
   ];
 
@@ -365,8 +377,13 @@ function TotalEarningCard() {
           </p>
         </div>
       ]}
-      rows={earningItems.map((item, idx) => [
-        <IdentityColumn icon={item.logo} alt={item.name} title={item.name} subTitle={item.description} />,
+      rows={earningItems.map((item) => [
+        <IdentityColumn 
+          icon={companyToIcon[item.name.toLocaleLowerCase()]} 
+          alt={item.name} 
+          title={item.name} 
+          subTitle={item.description} 
+        />,
         <DataColumn value={item.amount} progressIcon={<LinearProgress progress={50} showText={false} />} />
       ])}
     />
@@ -694,81 +711,22 @@ function SalesByCountriesCard() {
 }
 
 function ActivityTimelineCard() {
+   const timelineActivity = [
+    { title: '8 Invoices have been paid', desc: 'Invoices have been paid to the company.', attachmentData: 'invoice.pdf', attachmentType: 'pdf', time: 'Wednesday' },
+    { title: 'Create a new project for client', desc: 'Invoices have been paid to the company.', attachmentData: 'John Doe (Client)', attachmentType: 'contact', time: 'April, 18' },
+    { title: 'Order #34577 from Septempber', desc: 'Invoices have been paid to the company.', attachmentData: null, attachmentType: null, time: 'January, 10' }
+  ];
+
   return (
     <Card
       image="https://api.builder.io/api/v1/image/assets/TEMP/f34dc3ad0730d5b0aefaf48050d961f18a42d444?width=1494"
       title="Activity Timeline"
       alt="Timeline"
-      headerAction={<MoreVertIconButton />}
     >
       <div className="flex flex-col space-y-4 h-full">
-        <TimelineItem color="#FF4C51" title="8 Invoices have been paid" time="Wednesday" />
-        <TimelineItem color="#9155FD" title="Create a new project for client 😎" time="April, 18" />
-        <TimelineItem color="#16B1FF" title="Order #37745 from September" time="January, 10" />
-      </div>
-    </Card>
-  );
-}
-
-function TimelineItem({ color, title, time }) {
-  return (
-    <div className="flex gap-4">
-      <div className="flex flex-col items-center">
-        <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: color }}></div>
-        <div className="w-px flex-1 bg-[rgba(58,53,65,0.12)] my-1"></div>
-      </div>
-      <div className="flex-1">
-        <div className="flex items-start justify-between mb-1">
-          <h3 className="text-base font-semibold" style={{ color: 'rgba(58, 53, 65, 0.87)' }}>
-            {title}
-          </h3>
-          <span className="text-xs" style={{ color: 'rgba(58, 53, 65, 0.38)' }}>
-            {time}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function CafeBadilicoCard() {
-  return (
-    <Card title="Cafe Badilico" headerAction={<MoreVertIconButton />}>
-      <div className="flex flex-col space-y-4 h-full">
-        <img
-          src="https://api.builder.io/api/v1/image/assets/TEMP/d96d451127b2bafe68927181a9eb655a1328df29?width=722"
-          alt="Cafe"
-          className="w-full h-42 object-cover rounded-md"
-        />
-
-        <div>
-          <div className="text-xl font-medium mb-2" style={{ color: 'rgba(58, 53, 65, 0.87)' }}>
-            Cafe Badilico
-          </div>
-          <div className="flex items-center gap-1 mb-2">
-            {[1, 2, 3, 4].map((i) => (
-              <svg key={i} width="20" height="20" fill="#FFB400">
-                <path d="M10 15.27l6.18 3.73-1.64-7.03L20 9.24l-7.19-.59L10 2l-2.81 6.63L0 9.24l5.46 3.73L3.82 19l6.18-3.73z" />
-              </svg>
-            ))}
-          </div>
-        </div>
-
-        <div className="text-xs" style={{ color: 'rgba(58, 53, 65, 0.68)' }}>
-          Italian Cafe with great ambiance
-        </div>
-
-        <div className="flex gap-2">
-          {['5:30PM', '7:00PM', '7:15PM'].map((time) => (
-            <span key={time} className="px-2 py-1 text-xs rounded-full bg-gray-200" style={{ color: '#8A8D93' }}>
-              {time}
-            </span>
-          ))}
-        </div>
-
-        <button className="w-full py-2 px-4 text-[#9155FD] font-medium text-sm hover:bg-[#F4F5FA] rounded-md transition">
-          Book Now
-        </button>
+        {timelineActivity.map((item, idx) => (
+          <Timeline key={idx} data={item} />
+        ))}
       </div>
     </Card>
   );

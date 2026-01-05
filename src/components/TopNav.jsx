@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DarkModeIcon, NotificationIcon, SearchIcon } from "./Icons";
-import { InputField } from "./PageComponents";
+import { InputField } from "./GlobalComponents";
 
 export default function TopNav() {
   const [activeSearch, setActiveSearch] = useState(false);

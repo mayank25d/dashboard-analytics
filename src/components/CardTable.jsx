@@ -1,3 +1,4 @@
+import { stringToColor } from "@/app/utils";
 import Card from "./Card";
 import { MoreVertIcon, TrendDownIcon, TrendUpIcon } from "./Icons";
 
@@ -53,7 +54,7 @@ export function IdentityColumn({
           <img
             src={icon}
             alt={alt}
-            className="object-contain"
+            className="h-full w-full object-contain"
           />
         ) : (
           icon
@@ -75,7 +76,8 @@ export function IdentityColumn({
   );
 }
 
-export function DataColumn({className, value, valueSubtitle, progressIcon, trendIcon, badge}) {
+export function DataColumn({className, value, valueSubtitle, progressIcon, trendIcon, badge=""}) {
+  const badgeColor = stringToColor(badge);
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       <div className="flex flex-col">
@@ -93,8 +95,8 @@ export function DataColumn({className, value, valueSubtitle, progressIcon, trend
       </div>
       {trendIcon === 'up' && <TrendUpIcon />}
       {trendIcon === 'down' && <TrendDownIcon />}
-      {badge && 
-        <span className="px-2 py-1 text-xs rounded-full bg-purple-100 text-purple-600 whitespace-nowrap">
+      {badge !== "" && 
+        <span style={{backgroundColor: badgeColor.bg, color: badgeColor.text}} className="px-2 py-1 text-xs rounded-full whitespace-nowrap">
           {badge}
         </span>
       }
